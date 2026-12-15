@@ -15,13 +15,16 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.2.1",
-    "maxmind": "^5.0.6",
-    "morgan": "^1.11.0",
-    "undici": "^8.5.0",
-    "zod": "^4.4.3"
+    "maxmind": "^5.0.7",
+    "morgan": "^1.12.1",
+    "undici": "^8.10.2",
+    "zod": "^4.6.2"
   },
   "devDependencies": {
-    "eslint": "^10.5.0",
-    "globals": "^17.6.0"
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0"
+  },
+  "overrides": {
+    "body-parser": "^2.4.0"
   }
 }
