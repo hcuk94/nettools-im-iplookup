@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isIP } from 'node:net';
 import { ProxyAgent, setGlobalDispatcher } from 'undici';
 
 let BASE_URL = process.env.BASE_URL;
@@ -112,17 +113,19 @@ test('GET /health returns ok:true', async () => {
   assert.deepEqual(json, { ok: true });
 });
 
-test('GET /me returns an ip field (string or null)', async () => {
+test('GET /me returns a valid client IP', async () => {
   const { res, json, text } = await getJson('/me');
   assert.equal(res.status, 200, text);
-  assert.ok(json && Object.hasOwn(json, 'ip'));
-  assert.ok(json.ip === null || typeof json.ip === 'string');
+  assert.ok(isIP(json?.ip ?? ''), 'Expected a valid IPv4 or IPv6 address');
 });
 
 test('GET /lookup with no ip uses caller ip and returns rate limit headers', async () => {
+  const me = await getJson('/me');
+  assert.equal(me.res.status, 200, me.text);
   const { res, json, text } = await getJson('/lookup');
   assert.equal(res.status, 200, text);
-  assert.ok(json && typeof json.ip === 'string');
+  assert.ok(isIP(json?.ip ?? ''), 'Expected a valid caller IP');
+  if (child) assert.equal(json.ip, me.json.ip);
   assert.ok(res.headers.get('x-ratelimit-limit'));
   assert.ok(res.headers.get('x-ratelimit-remaining'));
   assert.ok(res.headers.get('x-ratelimit-reset'));
