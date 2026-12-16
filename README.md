@@ -47,7 +47,7 @@ Response:
 |---|---:|---|
 | `PORT` | `3000` | API listen port |
 | `HOST` | `0.0.0.0` | API listen host |
-| `TRUST_PROXY` | `true` | Set to true behind reverse proxy so `req.ip` uses `X-Forwarded-For` |
+| `TRUST_PROXY` | `true` | Set to `false` to use the direct peer IP. Use `true` only when the app is reachable exclusively through a trusted reverse proxy that sets the forwarding header. |
 | `CORS_ALLOWLIST` | `https://nettools.im,https://www.nettools.im` | Comma-separated origins |
 | `SQLITE_PATH` | `/data/app.sqlite` | SQLite file (RDAP cache + rate limits) |
 | `RDAP_CACHE_TTL_SECONDS` | `86400` | RDAP cache TTL |
