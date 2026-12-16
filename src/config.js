@@ -5,7 +5,7 @@ const schema = z.object({
   HOST: z.string().default('0.0.0.0'),
 
   // Trust proxy so req.ip reflects X-Forwarded-For when behind a reverse proxy.
-  TRUST_PROXY: z.coerce.boolean().default(true),
+  TRUST_PROXY: z.union([z.boolean(), z.string().trim().pipe(z.stringbool())]).default(true),
 
   // CORS
   CORS_ALLOWLIST: z.string().default('https://nettools.im,https://www.nettools.im'),
