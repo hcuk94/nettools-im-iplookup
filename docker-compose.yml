@@ -2,6 +2,8 @@ services:
   iplookup:
     image: nettools-iplookup:latest
     pull_policy: never
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
     env_file: .env
     ports:
       - "${PORT:-3000}:${PORT:-3000}"
@@ -25,6 +27,8 @@ services:
   geoip-updater:
     image: nettools-iplookup:latest
     pull_policy: never
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
     command: ["node", "scripts/update-maxmind.js", "--loop"]
     environment:
       GEOIP_DB_DIR: ${GEOIP_DB_DIR:-/data/geoip}
