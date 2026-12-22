@@ -9,7 +9,6 @@ pipeline {
   }
 
   environment {
-    IMAGE_NAME = 'nettools-iplookup'
     IMAGE_TAG = "${env.BUILD_NUMBER}"
     SSH_CRED_ID = 'ssh-key-cicduser'
     PROD_SERVER_CRED = 'servername-app1'
@@ -28,6 +27,10 @@ pipeline {
     stage('Build Docker Image') {
       steps {
         script {
+          // Keep deployable images separate; CI branches cannot write release tags.
+          env.IMAGE_NAME = (env.BRANCH_NAME == 'main') ? 'nettools-iplookup' :
+            (env.BRANCH_NAME == 'staging') ? 'nettools-iplookup-sg' :
+            "nettools-iplookup-ci-${env.BUILD_TAG.toLowerCase().replaceAll('[^a-z0-9]+', '-')}"
           env.DEPLOY_COMPOSE_FILE = (env.BRANCH_NAME == 'main') ? 'docker-compose.yml' : 'docker-compose.staging.yml'
         }
         sh '''
@@ -127,7 +130,7 @@ EOF
       }
       steps {
         script {
-          // Public endpoints (Jenkins has network access; no need to exec tests on the app hosts)
+          // Jenkins has network access to both public production and internal staging.
           env.TEST_BASE_URL = (env.BRANCH_NAME == 'main')
             ? 'https://api-iplookup.nettools.im'
             : 'https://api-iplookup-sg.nettools.im'
@@ -163,6 +166,8 @@ EOF
   post {
     always {
       sh '''
+        # Build may have failed before the image name was assigned.
+        if [ -z "${IMAGE_NAME:-}" ]; then exit 0; fi
         # Clean up local image tar
         rm -f "${IMAGE_NAME}-${IMAGE_TAG}.tar" || true
         # Optionally clean up local images to save disk
