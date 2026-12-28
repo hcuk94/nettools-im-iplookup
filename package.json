@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "eslint": "^10.10.0",
-    "globals": "^17.12.0"
+    "globals": "^17.15.1"
   },
   "overrides": {
     "body-parser": "^2.4.0",
